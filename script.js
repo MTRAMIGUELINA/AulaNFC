@@ -133,7 +133,7 @@ function validarEvaluacionLectura() {
     $('estado').textContent = '❌ Selecciona una fecha de evaluación válida y no futura.';
     return false;
   }
-  return moduloSeleccionado !== 'lectura' || validarEvaluacionLectura();
+  return true;
 }
 
 function ocultarHistorial() {
@@ -599,7 +599,7 @@ function validarModulo() {
     $('estado').textContent = `❌ ${validacion[1]}`;
     return false;
   }
-  return true;
+  return moduloSeleccionado !== 'lectura' || validarEvaluacionLectura();
 }
 
 function confirmarRegistro(nombre, modulo, metodo) {
