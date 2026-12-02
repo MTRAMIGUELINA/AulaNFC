@@ -125,11 +125,11 @@ function datosEvaluacionLectura() {
 function validarEvaluacionLectura() {
   const palabras = $('palabrasCorrectasPorMinuto').value.trim();
   const fecha = $('fechaEvaluacion').value;
-  if (!/^\\d+$/.test(palabras) || !Number.isSafeInteger(Number(palabras))) {
+  if (!/^\d+$/.test(palabras) || !Number.isSafeInteger(Number(palabras))) {
     $('estado').textContent = '❌ Escribe un número entero de palabras correctas por minuto.';
     return false;
   }
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(fecha) || fecha > new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || fecha > new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)) {
     $('estado').textContent = '❌ Selecciona una fecha de evaluación válida y no futura.';
     return false;
   }
