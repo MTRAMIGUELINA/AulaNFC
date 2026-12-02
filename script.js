@@ -29,6 +29,7 @@ let alumnoConsultaNombre = '';
 let modoHistorialVisible = '';
 
 inicializarFecha();
+inicializarFechaEvaluacionLectura();
 
 $('btnConsultarFecha').addEventListener('click', alternarHistorialFecha);
 $('btnHistorialGeneral').addEventListener('click', alternarHistorialGeneral);
@@ -101,6 +102,38 @@ function inicializarFecha() {
   const ahora = new Date();
   const local = new Date(ahora.getTime() - ahora.getTimezoneOffset() * 60000);
   $('fechaHistorial').value = local.toISOString().slice(0, 10);
+}
+
+function inicializarFechaEvaluacionLectura() {
+  const fecha = $('fechaEvaluacion');
+  if (!fecha) return;
+  const hoy = new Date();
+  const local = new Date(hoy.getTime() - hoy.getTimezoneOffset() * 60000);
+  fecha.value = local.toISOString().slice(0, 10);
+  fecha.max = fecha.value;
+}
+
+function datosEvaluacionLectura() {
+  if (moduloSeleccionado !== 'lectura') return {};
+  return {
+    palabrasCorrectasPorMinuto: $('palabrasCorrectasPorMinuto').value.trim(),
+    observacionesLectura: $('observacionesLectura').value.trim(),
+    fechaEvaluacion: $('fechaEvaluacion').value
+  };
+}
+
+function validarEvaluacionLectura() {
+  const palabras = $('palabrasCorrectasPorMinuto').value.trim();
+  const fecha = $('fechaEvaluacion').value;
+  if (!/^\\d+$/.test(palabras) || !Number.isSafeInteger(Number(palabras))) {
+    $('estado').textContent = '❌ Escribe un número entero de palabras correctas por minuto.';
+    return false;
+  }
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(fecha) || fecha > new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)) {
+    $('estado').textContent = '❌ Selecciona una fecha de evaluación válida y no futura.';
+    return false;
+  }
+  return moduloSeleccionado !== 'lectura' || validarEvaluacionLectura();
 }
 
 function ocultarHistorial() {
@@ -441,7 +474,8 @@ function construirParametrosRegistro(base) {
     tipoConducta: moduloSeleccionado === 'conducta' ? $('tipoConducta').value : '',
     conducta: moduloSeleccionado === 'conducta' ? $('tipoConducta').value : '',
     tipoLectura: moduloSeleccionado === 'lectura' ? $('tipoLectura').value : '',
-    lectura: moduloSeleccionado === 'lectura' ? $('tipoLectura').value : ''
+    lectura: moduloSeleccionado === 'lectura' ? $('tipoLectura').value : '',
+    ...datosEvaluacionLectura()
   };
 }
 
