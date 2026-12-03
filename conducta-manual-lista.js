@@ -117,10 +117,11 @@
     ocupado = true;
     actualizar();
     let guardados = 0, errores = 0;
+    const pendientes = [];
     const nombresGuardados = [];
     for (const id of ids) {
       const alumno = lista.find(a => String(a.id) === id);
-      if (!alumno) { errores++; continue; }
+      if (!alumno) { errores++; pendientes.push('ID ' + id + ': alumno no encontrado'); continue; }
       try {
         const parametros = {
           id, alumnoId:id, idAlumno:id, uid:alumno.uid || '',
@@ -139,14 +140,18 @@
           casilla.disabled = true;
           casilla.closest('label').style.opacity = '.55';
         }
-      } catch (_) { errores++; }
+      } catch (error) {
+        errores++;
+        pendientes.push(nombre(alumno) + ': ' + (error?.message || 'Error desconocido'));
+      }
       $('conductaEstado').textContent = 'Procesados: ' + (guardados + errores) + ' de ' + ids.length + '.';
     }
     ocupado = false;
     actualizar();
     $('conductaEstado').textContent = 'Guardados: ' + guardados + '. Sin confirmar: ' + errores +
       (errores ? '. Verifica en el historial antes de reintentar.' : '.') +
-      (nombresGuardados.length ? ' Confirmados: ' + nombresGuardados.join(', ') + '.' : '');
+      (nombresGuardados.length ? ' Confirmados: ' + nombresGuardados.join(', ') + '.' : '') +
+      (pendientes.length ? ' Sin confirmar: ' + pendientes.join('; ') + '.' : '');
     if (guardados && $('estado')) $('estado').textContent = conductas.length + ' conductas registradas para ' + guardados + ' alumnos.';
   });
   dibujarConductas();
