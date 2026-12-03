@@ -449,7 +449,7 @@ async function guardarRegistroManual() {
       if (errores.length) {
         pendientesParticipacionManual = { firma, actividades: actividadesFallidas };
         $('estado').textContent = '⚠️ Guardadas ' + guardadas + ', ya existentes ' + omitidas + ', sin confirmar ' + errores.length + '. Revisa Sheets antes de reintentar solo las pendientes.';
-        $('resultado').textContent = 'No guardadas: ' + errores.join('; ');
+        $('resultado').textContent = 'Sin confirmar: ' + errores.join('; ');
         $('btnGuardarManual').disabled = false;
       } else {
         pendientesParticipacionManual = null;
