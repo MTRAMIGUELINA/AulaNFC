@@ -664,7 +664,7 @@ function solicitarJSONP(accion, parametros = {}) {
   return new Promise((resolve, reject) => {
     const callback = `aulaNfc_${Date.now()}_${Math.random().toString(36).slice(2)}`;
     const script = document.createElement('script');
-    const timeout = setTimeout(() => finalizar(new Error('La solicitud no se confirmó en 30 segundos; comprueba Google Sheets antes de repetirla.')), 30000);
+    const timeout = setTimeout(() => finalizar(new Error('La solicitud no se confirmó en 15 segundos. Comprueba Google Sheets antes de repetirla.')), 15000);
     function limpiar() { clearTimeout(timeout); delete window[callback]; script.remove(); }
     function finalizar(error, datos) { limpiar(); error ? reject(error) : resolve(datos); }
     window[callback] = (datos) => finalizar(null, datos);
