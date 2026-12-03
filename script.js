@@ -24,6 +24,7 @@ let registrosConsultaActual = [];
 let consultaGeneralActiva = false;
 let historialSesion = [];
 let alumnoManualId = '';
+let pendientesParticipacionManual = null;
 let alumnoConsultaId = '';
 let alumnoConsultaNombre = '';
 let modoHistorialVisible = '';
@@ -318,6 +319,7 @@ async function abrirRegistroManual() {
   if (!validarModulo()) return;
   $('panelRegistroManual').classList.remove('oculto');
   alumnoManualId = '';
+  pendientesParticipacionManual = null;
   $('campoBusquedaManual').value = '';
   $('listaManual').classList.add('oculto');
   $('alumnoManualSeleccionado').classList.add('oculto');
@@ -358,6 +360,7 @@ function seleccionarAlumnoManual(id) {
   const alumno = alumnos.find((a) => String(a.id) === String(id));
   if (!alumno) return;
   alumnoManualId = String(id);
+  pendientesParticipacionManual = null;
   $('alumnoManualSeleccionado').innerHTML = `<strong>Alumno seleccionado:</strong><br>${escaparHTML(nombreCompleto(alumno))}<br><small>${escaparHTML(gradoGrupo(alumno))}</small>`;
   $('alumnoManualSeleccionado').classList.remove('oculto');
   $('btnGuardarManual').disabled = false;
@@ -423,12 +426,15 @@ async function guardarRegistroManual() {
 
     if (moduloActual === 'participacion' && parametros.actividadesSeleccionadas) {
       const seleccionadas = JSON.parse(parametros.actividadesSeleccionadas);
+      const firma = JSON.stringify({ alumnoId: alumnoManualId, campo: parametros.campoFormativo, tipo: parametros.tipoParticipacion, actividades: seleccionadas });
+      const pendientes = pendientesParticipacionManual?.firma === firma ? pendientesParticipacionManual.actividades : seleccionadas;
+      const actividadesFallidas = [];
       let guardadas = 0;
       let omitidas = 0;
       const errores = [];
-      for (const actividad of seleccionadas) {
+      for (const actividad of pendientes) {
         try {
-          $('estado').textContent = '⏳ Guardando actividad ' + (guardadas + omitidas + errores.length + 1) + ' de ' + seleccionadas.length + '...';
+          $('estado').textContent = '⏳ Guardando actividad ' + (guardadas + omitidas + errores.length + 1) + ' de ' + pendientes.length + '...';
           const datos = { ...parametros, ...actividad };
           delete datos.actividadesSeleccionadas;
           const respuesta = await solicitarJSONP('registrarManual', datos);
@@ -436,14 +442,17 @@ async function guardarRegistroManual() {
           if (respuesta.omitido) omitidas++;
           else guardadas++;
         } catch (error) {
+          actividadesFallidas.push(actividad);
           errores.push(actividad.actividad + ': ' + (error.message || 'Error'));
         }
       }
       if (errores.length) {
-        $('estado').textContent = '⚠️ Guardadas ' + guardadas + ', ya existentes ' + omitidas + ', de ' + seleccionadas.length + '. Verifica las pendientes antes de repetir el envío.';
+        pendientesParticipacionManual = { firma, actividades: actividadesFallidas };
+        $('estado').textContent = '⚠️ Guardadas ' + guardadas + ', ya existentes ' + omitidas + ', sin confirmar ' + errores.length + '. Revisa Sheets antes de reintentar solo las pendientes.';
         $('resultado').textContent = 'No guardadas: ' + errores.join('; ');
-        $('btnGuardarManual').disabled = true;
+        $('btnGuardarManual').disabled = false;
       } else {
+        pendientesParticipacionManual = null;
         confirmarRegistro(nombreCompleto(alumno), moduloActual, 'Manual · ' + guardadas + ' nuevas, ' + omitidas + ' existentes');
         cerrarRegistroManual();
       }
